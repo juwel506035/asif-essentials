@@ -1,0 +1,8 @@
+node_modules
+.next
+data/orders.json
+.env*
+!.env.example
+.vercel
+out
+coverage

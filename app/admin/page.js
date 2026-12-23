@@ -91,10 +91,10 @@ export default function Admin() {
 
   return (
     <main className="admin-wrap">
-      <header className="admin-head">
+      <header className="admin-head admin-head-modern">
         <div className="admin-heading">
           <span className="pill">ASIF Essentials · Admin</span>
-          <h1 className="serif">Order dashboard</h1>
+          <h1>Order dashboard</h1>
           <p className="muted">Track new orders, update their status and review sales.</p>
         </div>
         <div className="row admin-actions">

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { PRODUCTS } from "@/data/products";
-import { readOrders, writeOrders, isAdmin } from "@/lib/orders";
+import { createOrder, readOrders, isAdmin } from "@/lib/orders";
 
 export async function POST(request) {
+  try {
   const b = await request.json();
   const product = PRODUCTS.find((p) => p.id === b.productId);
   const name = String(b.name || "").trim();
@@ -29,10 +30,15 @@ export async function POST(request) {
     status: "pending",
     createdAt: new Date().toISOString(),
   };
-  const orders = await readOrders();
-  orders.unshift(order);
-  await writeOrders(orders);
+  await createOrder(order);
   return NextResponse.json({ ok: true, orderNo: order.orderNo });
+  } catch (error) {
+    console.error("Order could not be saved:", error);
+    return NextResponse.json(
+      { error: "Order storage is unavailable. Please contact us to place your order." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function GET(request) {

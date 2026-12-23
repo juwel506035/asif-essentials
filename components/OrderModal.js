@@ -26,8 +26,10 @@ export default function OrderModal({ product, onClose }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, quantity: Number(form.quantity), productId: product.id }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        throw new Error(data?.error || "The server could not save your order. Please try again later.");
+      }
       setOrderNo(data.orderNo); setState("done");
     } catch (err) {
       setError(err.message); setState("idle");

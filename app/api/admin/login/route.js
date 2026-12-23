@@ -2,7 +2,14 @@ import { NextResponse } from "next/server";
 import { adminToken } from "@/lib/orders";
 
 export async function POST(request) {
-  const { password } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const { password } = body ?? {};
   if (!password || password !== process.env.ADMIN_PASSWORD)
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   const res = NextResponse.json({ ok: true });

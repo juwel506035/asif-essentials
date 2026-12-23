@@ -15,6 +15,7 @@ export default function Admin() {
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
@@ -35,9 +36,9 @@ export default function Admin() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: pw }),
+      body: JSON.stringify({ email, password: pw }),
     });
-    if (!res.ok) return setErr("Wrong password");
+    if (!res.ok) return setErr("Wrong email or password");
     load();
   }
 
@@ -75,9 +76,11 @@ export default function Admin() {
           <h1 className="serif">Welcome back</h1>
           <p className="muted">Sign in to manage customer orders.</p>
           <form className="admin-login-form" onSubmit={login}>
+            <label htmlFor="admin-email">Email address</label>
+            <input id="admin-email" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus required />
             <label htmlFor="admin-password">Admin password</label>
             <div className="admin-password-wrap">
-              <input id="admin-password" type={showPw ? "text" : "password"} placeholder="Enter your password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+              <input id="admin-password" type={showPw ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={pw} onChange={(e) => setPw(e.target.value)} required />
               <button className="password-visibility" type="button" onClick={() => setShowPw((visible) => !visible)} aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw}>
                 {showPw ? (
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0112 5c5.5 0 9 7 9 7a16 16 0 01-3.1 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10 10 0 003-.5" /></svg>
@@ -91,7 +94,7 @@ export default function Admin() {
           </form>
           <div className="admin-forgot-password">
             <button type="button" onClick={() => setShowForgotHelp((visible) => !visible)} aria-expanded={showForgotHelp}>Forgot password?</button>
-            {showForgotHelp && <p>To reset it, update <b>ADMIN_PASSWORD</b> in your Vercel project under Settings → Environment Variables, then redeploy. There is no email reset for this admin login.</p>}
+            {showForgotHelp && <p>To reset access, check <b>ADMIN_EMAIL</b> and update <b>ADMIN_PASSWORD</b> in Vercel under Settings → Environment Variables, then redeploy. There is no automatic email reset.</p>}
           </div>
         </section>
       </main>

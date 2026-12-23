@@ -9,9 +9,11 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { password } = body ?? {};
-  if (!password || password !== process.env.ADMIN_PASSWORD)
-    return NextResponse.json({ error: "Wrong password" }, { status: 401 });
+  const { email, password } = body ?? {};
+  const expectedEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const submittedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!expectedEmail || submittedEmail !== expectedEmail || typeof password !== "string" || !password || password !== process.env.ADMIN_PASSWORD)
+    return NextResponse.json({ error: "Wrong email or password" }, { status: 401 });
   const res = NextResponse.json({ ok: true });
   res.cookies.set("admin", adminToken(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
   return res;

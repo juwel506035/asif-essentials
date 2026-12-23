@@ -16,6 +16,8 @@ export default function Admin() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [pw, setPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [err, setErr] = useState("");
 
   const load = useCallback(async () => {
@@ -74,10 +76,23 @@ export default function Admin() {
           <p className="muted">Sign in to manage customer orders.</p>
           <form className="admin-login-form" onSubmit={login}>
             <label htmlFor="admin-password">Admin password</label>
-            <input id="admin-password" type="password" placeholder="Enter your password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+            <div className="admin-password-wrap">
+              <input id="admin-password" type={showPw ? "text" : "password"} placeholder="Enter your password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+              <button className="password-visibility" type="button" onClick={() => setShowPw((visible) => !visible)} aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw}>
+                {showPw ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0112 5c5.5 0 9 7 9 7a16 16 0 01-3.1 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10 10 0 003-.5" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                )}
+              </button>
+            </div>
             {err && <p className="error" role="alert">{err}</p>}
             <button className="btn btn-primary full">Log in</button>
           </form>
+          <div className="admin-forgot-password">
+            <button type="button" onClick={() => setShowForgotHelp((visible) => !visible)} aria-expanded={showForgotHelp}>Forgot password?</button>
+            {showForgotHelp && <p>To reset it, update <b>ADMIN_PASSWORD</b> in your Vercel project under Settings → Environment Variables, then redeploy. There is no email reset for this admin login.</p>}
+          </div>
         </section>
       </main>
     );

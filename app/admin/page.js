@@ -103,6 +103,10 @@ export default function Admin() {
         </div>
       </header>
 
+      <div className="admin-dashboard-grid">
+        <aside className="admin-sidebar">
+          <section className="admin-side-section" aria-label="Order summary">
+            <div className="admin-side-heading"><h2 className="serif">Overview</h2><span className="muted">Live order summary</span></div>
       <section className="stats" aria-label="Order summary">
         {stats.map(([label, value, icon], index) => (
           <article key={label} className={`stat stat-${index + 1}`}>
@@ -113,14 +117,21 @@ export default function Admin() {
         ))}
       </section>
 
-      <div className="admin-filters chips" aria-label="Filter orders">
+          </section>
+          <section className="admin-side-section admin-filter-section">
+            <div className="admin-side-heading"><h2 className="serif">Filter orders</h2><span className="muted">Choose a status</span></div>
+      <div className="admin-filters" aria-label="Filter orders">
         {["all", ...STATUSES].map((status) => (
-          <button key={status} className={status === filter ? "chip on" : "chip"} onClick={() => setFilter(status)}>{status}</button>
+          <button key={status} className={status === filter ? "chip on" : "chip"} onClick={() => setFilter(status)}><span>{status}</span><span className="filter-count">{status === "all" ? orders.length : orders.filter((order) => order.status === status).length}</span></button>
         ))}
       </div>
 
+          </section>
+        </aside>
+        <section className="admin-orders-panel" aria-label="Orders">
       <div className="admin-table-heading">
         <div>
+          <span className="pill">Order management</span>
           <h2 className="serif">Orders</h2>
           <p className="muted">Review customer details and update order progress.</p>
         </div>
@@ -154,6 +165,8 @@ export default function Admin() {
             ))}
           </tbody>
         </table>
+        </div>
+      </section>
       </div>
     </main>
   );

@@ -2,11 +2,19 @@
 import { useEffect, useState, useCallback } from "react";
 
 const STATUSES = ["pending", "confirmed", "delivered", "cancelled"];
+const STATUS_COLORS = {
+  delivered: "#16a765",
+  confirmed: "#21c4d5",
+  pending: "#f5c400",
+  cancelled: "#e53835",
+};
+const formatMoney = (value) => `৳${Number(value || 0).toLocaleString("en-BD")}`;
 
 export default function Admin() {
   const [authed, setAuthed] = useState(null);
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
 
@@ -53,11 +61,7 @@ export default function Admin() {
   }
 
   if (authed === null) {
-    return (
-      <main className="admin-screen">
-        <div className="admin-loading"><span className="admin-spinner" /><p>Loading your dashboard…</p></div>
-      </main>
-    );
+    return <main className="admin-screen"><div className="admin-loading"><span className="admin-spinner" /><p>Loading your dashboard…</p></div></main>;
   }
 
   if (!authed) {
@@ -79,95 +83,168 @@ export default function Admin() {
     );
   }
 
-  const active = orders.filter((o) => o.status !== "cancelled");
-  const revenue = orders.filter((o) => o.status === "delivered").reduce((sum, o) => sum + o.total, 0);
-  const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
-  const stats = [
-    ["Total orders", orders.length, "▤"],
-    ["Pending", orders.filter((o) => o.status === "pending").length, "◷"],
-    ["Active order value", `৳ ${active.reduce((sum, o) => sum + o.total, 0)}`, "↗"],
-    ["Delivered revenue", `৳ ${revenue}`, "✓"],
+  const activeOrders = orders.filter((order) => order.status !== "cancelled");
+  const totalSales = activeOrders.reduce((sum, order) => sum + order.total, 0);
+  const customers = new Set(orders.map((order) => order.phone)).size;
+  const products = new Set(orders.map((order) => order.productId)).size;
+  const statusCounts = Object.fromEntries(STATUSES.map((status) => [status, orders.filter((order) => order.status === status).length]));
+  const shipmentTotal = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+  const recentOrders = [...orders]
+    .filter((order) => filter === "all" || order.status === filter)
+    .filter((order) => `${order.orderNo} ${order.name} ${order.phone} ${order.productName}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const monthNames = Array.from({ length: 12 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - (11 - index));
+    return date;
+  });
+  const monthlySales = monthNames.map((month) => activeOrders
+    .filter((order) => {
+      const date = new Date(order.createdAt);
+      return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+    })
+    .reduce((sum, order) => sum + order.total, 0));
+  const maxMonthSales = Math.max(...monthlySales, 1);
+  const chartPoints = monthlySales.map((value, index) => ({
+    x: 24 + index * (432 / 11),
+    y: 142 - (value / maxMonthSales) * 112,
+  }));
+  const chartLine = chartPoints.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
+  const chartArea = `${chartLine} L456,150 L24,150 Z`;
+
+  const productTotals = Object.values(activeOrders.reduce((result, order) => {
+    const key = order.productId || order.productName;
+    if (!result[key]) result[key] = { name: order.productName, total: 0 };
+    result[key].total += order.total;
+    return result;
+  }, {})).sort((a, b) => b.total - a.total).slice(0, 5);
+  const maxProductTotal = Math.max(...productTotals.map((item) => item.total), 1);
+  const salesCards = [
+    { label: "Total sales", value: formatMoney(totalSales), icon: "↗", tone: "violet" },
+    { label: "Customers", value: customers.toLocaleString(), icon: "♙", tone: "blue" },
+    { label: "Products", value: products.toLocaleString(), icon: "▤", tone: "peach" },
+    { label: "Total orders", value: orders.length.toLocaleString(), icon: "▣", tone: "mint" },
   ];
 
   return (
-    <main className="admin-wrap">
-      <header className="admin-head admin-head-modern">
-        <div className="admin-heading">
-          <span className="pill">ASIF Essentials · Admin</span>
-          <h1>Order dashboard</h1>
-          <p className="muted">Track new orders, update their status and review sales.</p>
+    <main className="modern-admin">
+      <aside className="modern-sidebar">
+        <a href="#dashboard" className="modern-brand"><img src="/brandin-logo.png" alt="" /><span>ASIF <b>ESSENTIALS</b></span></a>
+        <span className="modern-nav-label">WORKSPACE</span>
+        <nav className="modern-nav" aria-label="Admin navigation">
+          <a className="active" href="#dashboard"><span>◫</span> Dashboard</a>
+          <a href="#orders" onClick={() => setFilter("all")}><span>▤</span> Orders <i>{orders.length}</i></a>
+          {STATUSES.filter((status) => status !== "all").map((status) => (
+            <button key={status} className={filter === status ? "selected" : ""} onClick={() => { setFilter(status); document.getElementById("orders")?.scrollIntoView({ behavior: "smooth" }); }}>
+              <span className={`nav-status-dot ${status}`} /> {status[0].toUpperCase() + status.slice(1)} <i>{statusCounts[status]}</i>
+            </button>
+          ))}
+        </nav>
+        <div className="modern-sidebar-bottom">
+          <button onClick={load}><span>↻</span> Refresh data</button>
+          <button onClick={logout}><span>⇥</span> Log out</button>
         </div>
-        <div className="row admin-actions">
-          <button className="btn btn-outline btn-sm" onClick={load}>↻ &nbsp;Refresh orders</button>
-          <button className="btn btn-light btn-sm" onClick={logout}>Log out</button>
-        </div>
-      </header>
+      </aside>
 
-      <div className="admin-dashboard-grid">
-        <aside className="admin-sidebar">
-          <section className="admin-side-section" aria-label="Order summary">
-            <div className="admin-side-heading"><h2 className="serif">Overview</h2><span className="muted">Live order summary</span></div>
-      <section className="stats" aria-label="Order summary">
-        {stats.map(([label, value, icon], index) => (
-          <article key={label} className={`stat stat-${index + 1}`}>
-            <span className="stat-icon" aria-hidden="true">{icon}</span>
-            <small>{label}</small>
-            <b>{value}</b>
-          </article>
-        ))}
-      </section>
+      <section className="modern-main" id="dashboard">
+        <header className="modern-topbar">
+          <div><span className="modern-overline">ASIF ESSENTIALS / ADMIN</span><h1>Dashboard</h1></div>
+          <div className="modern-top-actions">
+            <label className="modern-search"><span>⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search orders or customers" /></label>
+            <span className="modern-avatar">A</span>
+          </div>
+        </header>
 
-          </section>
-          <section className="admin-side-section admin-filter-section">
-            <div className="admin-side-heading"><h2 className="serif">Filter orders</h2><span className="muted">Choose a status</span></div>
-      <div className="admin-filters" aria-label="Filter orders">
-        {["all", ...STATUSES].map((status) => (
-          <button key={status} className={status === filter ? "chip on" : "chip"} onClick={() => setFilter(status)}><span>{status}</span><span className="filter-count">{status === "all" ? orders.length : orders.filter((order) => order.status === status).length}</span></button>
-        ))}
-      </div>
-
-          </section>
-        </aside>
-        <section className="admin-orders-panel" aria-label="Orders">
-      <div className="admin-table-heading">
-        <div>
-          <span className="pill">Order management</span>
-          <h2 className="serif">Orders</h2>
-          <p className="muted">Review customer details and update order progress.</p>
-        </div>
-        <span className="admin-order-count">{shown.length} {shown.length === 1 ? "order" : "orders"}</span>
-      </div>
-
-      <div className="table-wrap admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr><th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>Address</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody>
-            {shown.length === 0 && <tr><td colSpan={10} className="empty">No orders here yet.</td></tr>}
-            {shown.map((order) => (
-              <tr key={order.id}>
-                <td><b>{order.orderNo}</b></td>
-                <td>{new Date(order.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</td>
-                <td>{order.name}</td>
-                <td><a href={`tel:${order.phone}`}>{order.phone}</a></td>
-                <td className="addr">{order.address}</td>
-                <td>{order.productName}</td>
-                <td>{order.quantity}</td>
-                <td>৳ {order.total}</td>
-                <td>
-                  <select className={`st st-${order.status}`} value={order.status} onChange={(e) => setStatus(order.id, e.target.value)} aria-label={`Status for order ${order.orderNo}`}>
-                    {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
-                  </select>
-                </td>
-                <td><button className="link-del" onClick={() => remove(order.id)}>Delete</button></td>
-              </tr>
+        <div className="modern-content">
+          <section className="modern-metrics" aria-label="Store summary">
+            {salesCards.map((card) => (
+              <article className={`modern-metric ${card.tone}`} key={card.label}>
+                <div><span>{card.label}</span><b>{card.value}</b></div>
+                <i aria-hidden="true">{card.icon}</i>
+              </article>
             ))}
-          </tbody>
-        </table>
+          </section>
+
+          <section className="modern-analytics-grid">
+            <article className="modern-card sales-chart-card">
+              <div className="modern-card-heading"><div><h2>Sales statistic</h2><p>Order value over the last 12 months</p></div><span className="modern-period">12 months</span></div>
+              <div className="sales-chart">
+                <div className="chart-y-labels"><span>{formatMoney(maxMonthSales)}</span><span>{formatMoney(maxMonthSales * .66)}</span><span>{formatMoney(maxMonthSales * .33)}</span><span>৳0</span></div>
+                <svg viewBox="0 0 480 170" role="img" aria-label="Monthly order sales chart" preserveAspectRatio="none">
+                  <defs><linearGradient id="sales-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#23b26d" stopOpacity=".28" /><stop offset="100%" stopColor="#23b26d" stopOpacity="0" /></linearGradient></defs>
+                  {[30, 67, 104, 141].map((y) => <line key={y} x1="24" x2="456" y1={y} y2={y} className="chart-gridline" />)}
+                  <path d={chartArea} fill="url(#sales-fill)" />
+                  <path d={chartLine} fill="none" stroke="#18a85e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                  {chartPoints.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="3" fill="#fff" stroke="#18a85e" strokeWidth="2" />)}
+                </svg>
+                <div className="chart-x-labels">{monthNames.map((month) => <span key={`${month.getFullYear()}-${month.getMonth()}`}>{month.toLocaleString("en", { month: "short" })}</span>)}</div>
+              </div>
+            </article>
+
+            <article className="modern-card shipment-card">
+              <div className="modern-card-heading"><div><h2>Shipment status</h2><p>Current order breakdown</p></div><span className="modern-period">Today</span></div>
+              <div className="shipment-content">
+                <div className="shipment-donut" style={{ background: shipmentTotal ? `conic-gradient(${STATUSES.map((status, index) => {
+                  const start = STATUSES.slice(0, index).reduce((sum, key) => sum + statusCounts[key], 0) / shipmentTotal * 100;
+                  const end = start + statusCounts[status] / shipmentTotal * 100;
+                  return `${STATUS_COLORS[status]} ${start}% ${end}%`;
+                }).join(", ")})` : "#e9edf2" }}>
+                  <div><b>{shipmentTotal}</b><span>Orders</span></div>
+                </div>
+                <div className="shipment-legend">
+                  {STATUSES.map((status) => <span key={status}><i style={{ background: STATUS_COLORS[status] }} />{status}<b>{statusCounts[status]}</b></span>)}
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section className="modern-bottom-grid">
+            <article className="modern-card recent-orders-card" id="orders">
+              <div className="modern-card-heading recent-heading">
+                <div><h2>Recent orders</h2><p>Review orders and update their delivery status</p></div>
+                <select className="modern-sort" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter orders by status">
+                  <option value="all">All orders</option>
+                  {STATUSES.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
+                </select>
+              </div>
+              <div className="modern-orders-scroll">
+                <table className="modern-orders-table">
+                  <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                  <tbody>
+                    {recentOrders.length === 0 && <tr><td colSpan={7} className="modern-empty">No orders found.</td></tr>}
+                    {recentOrders.slice(0, 10).map((order) => (
+                      <tr key={order.id}>
+                        <td><b className="modern-order-id">{order.orderNo}</b><small>{new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</small></td>
+                        <td><b>{order.name}</b><small>{order.phone}</small></td>
+                        <td>{order.productName}<small className="modern-address">{order.address}</small></td>
+                        <td>{order.quantity}</td>
+                        <td><b>{formatMoney(order.total)}</b></td>
+                        <td><select className={`modern-status-select ${order.status}`} value={order.status} onChange={(e) => setStatus(order.id, e.target.value)} aria-label={`Status for order ${order.orderNo}`}>
+                          {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+                        </select></td>
+                        <td><button className="modern-delete" onClick={() => remove(order.id)} aria-label={`Delete order ${order.orderNo}`}>×</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article className="modern-card product-sales-card">
+              <div className="modern-card-heading"><div><h2>Sales overview</h2><p>Sales by product</p></div></div>
+              {productTotals.length ? <div className="product-sales-list">
+                {productTotals.map((product, index) => <div className="product-sales-row" key={product.name}>
+                  <div><span>{product.name}</span><b>{formatMoney(product.total)}</b></div>
+                  <div className="product-sales-track"><i className={`product-sales-fill fill-${index + 1}`} style={{ width: `${Math.max(5, product.total / maxProductTotal * 100)}%` }} /></div>
+                </div>)}
+              </div> : <p className="modern-no-sales">Product sales will appear here when orders arrive.</p>}
+            </article>
+          </section>
+          <footer className="modern-footer">ASIF Essentials <span>•</span> Order management</footer>
         </div>
       </section>
-      </div>
     </main>
   );
 }

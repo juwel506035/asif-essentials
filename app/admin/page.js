@@ -171,7 +171,7 @@ export default function Admin() {
           <div><span className="modern-overline">ASIF ESSENTIALS / ADMIN</span><h1>Dashboard</h1></div>
           <div className="modern-top-actions">
             <label className="modern-search"><span>⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search orders or customers" /></label>
-            <span className="modern-avatar">A</span>
+            <img className="modern-avatar" src="/admin-avatar.jpg" alt="Admin profile" />
           </div>
         </header>
 

@@ -18,6 +18,7 @@ export default function Admin() {
   const [expenses, setExpenses] = useState([]);
   const [stock, setStock] = useState([]);
   const [stockDrafts, setStockDrafts] = useState({});
+  const [stockThresholds, setStockThresholds] = useState({});
   const [expenseForm, setExpenseForm] = useState({ title: "", category: "other", amount: "", date: localDate() });
   const [financeMessage, setFinanceMessage] = useState("");
   const [financeError, setFinanceError] = useState("");
@@ -40,6 +41,7 @@ export default function Admin() {
       setExpenses(finance.expenses || []);
       setStock(finance.stock || []);
       setStockDrafts(Object.fromEntries((finance.stock || []).map((item) => [item.productId, String(item.quantity)])));
+      setStockThresholds(Object.fromEntries((finance.stock || []).map((item) => [item.productId, String(item.lowStockAt ?? 5)])));
     } else setFinanceError("Expense and stock data could not be loaded.");
     setAuthed(true);
   }, []);
@@ -65,11 +67,16 @@ export default function Admin() {
   }
 
   async function setStatus(id, status) {
-    await fetch(`/api/orders/${id}`, {
+    const response = await fetch(`/api/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      setFinanceError(data.error || "Could not update order status.");
+      return;
+    }
     load();
   }
 
@@ -99,12 +106,13 @@ export default function Admin() {
 
   async function saveStock(productId) {
     const quantity = Number(stockDrafts[productId] ?? 0);
+    const lowStockAt = Number(stockThresholds[productId] ?? 5);
     setSavingStock(productId); setFinanceError(""); setFinanceMessage("");
-    const response = await fetch("/api/admin/finance", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, quantity }) });
+    const response = await fetch("/api/admin/finance", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, quantity, lowStockAt }) });
     const data = await response.json();
     if (!response.ok) setFinanceError(data.error || "Could not save stock.");
     else {
-      setStock((current) => [...current.filter((item) => item.productId !== productId), { productId, quantity: data.quantity }]);
+      setStock((current) => [...current.filter((item) => item.productId !== productId), { productId, quantity: data.quantity, lowStockAt: data.lowStockAt }]);
       setFinanceMessage("Stock updated.");
     }
     setSavingStock("");
@@ -155,8 +163,10 @@ export default function Admin() {
   const stockRows = PRODUCTS.map((product) => ({
     ...product,
     quantity: Number(stockByProduct[product.id]?.quantity || 0),
+    lowStockAt: Number(stockByProduct[product.id]?.lowStockAt ?? 5),
     value: product.price * Number(stockByProduct[product.id]?.quantity || 0),
   }));
+  const lowStockProducts = stockRows.filter((product) => product.quantity <= product.lowStockAt);
   const stockValue = stockRows.reduce((sum, product) => sum + product.value, 0);
   const netProfit = totalSales - totalExpenses;
   const categoryStock = Object.values(stockRows.reduce((result, product) => {
@@ -314,9 +324,15 @@ export default function Admin() {
             <article className="modern-card stock-card" id="stock">
               <div className="modern-card-heading"><div><h2>Inventory stock</h2><p>Update product quantities and category values</p></div><span className="modern-period">Value at selling price</span></div>
               <div className="stock-category-grid">{categoryStock.map((category) => <div className="stock-category" key={category.name}><span>{category.name}</span><b>{category.quantity} units</b><small>{formatMoney(category.value)}</small></div>)}</div>
+              {lowStockProducts.length > 0 && <div className="stock-alert" role="status"><b>Restock notice</b><span>{lowStockProducts.map((product) => `${product.name}: ${product.quantity === 0 ? "out of stock" : `${product.quantity} left`}`).join(" · ")}</span></div>}
               <div className="finance-table-scroll">
-                <table className="finance-table stock-table"><thead><tr><th>Product</th><th>Category</th><th>Unit value</th><th>Qty</th><th>Stock value</th><th></th></tr></thead><tbody>
-                  {stockRows.map((product) => <tr key={product.id}><td><b>{product.name}</b></td><td>{product.category}</td><td>{formatMoney(product.price)}</td><td><input aria-label={`${product.name} stock quantity`} className="stock-quantity-input" type="number" min="0" step="1" value={stockDrafts[product.id] ?? product.quantity} onChange={(event) => setStockDrafts({ ...stockDrafts, [product.id]: event.target.value })} /></td><td>{formatMoney(product.price * Number(stockDrafts[product.id] ?? product.quantity))}</td><td><button className="stock-save-button" disabled={savingStock === product.id} onClick={() => saveStock(product.id)}>{savingStock === product.id ? "Saving…" : "Save"}</button></td></tr>)}
+                <table className="finance-table stock-table"><thead><tr><th>Product</th><th>Category</th><th>Unit value</th><th>Qty</th><th>Alert at</th><th>Stock value</th><th>Availability</th><th></th></tr></thead><tbody>
+                  {stockRows.map((product) => {
+                    const quantity = Number(stockDrafts[product.id] ?? product.quantity);
+                    const lowStockAt = Number(stockThresholds[product.id] ?? product.lowStockAt);
+                    const isLow = quantity <= lowStockAt;
+                    return <tr key={product.id} className={isLow ? "stock-row-low" : ""}><td><b>{product.name}</b></td><td>{product.category}</td><td>{formatMoney(product.price)}</td><td><input aria-label={`${product.name} stock quantity`} className="stock-quantity-input" type="number" min="0" step="1" value={stockDrafts[product.id] ?? product.quantity} onChange={(event) => setStockDrafts({ ...stockDrafts, [product.id]: event.target.value })} /></td><td><input aria-label={`${product.name} low stock alert level`} className="stock-quantity-input" type="number" min="0" step="1" value={stockThresholds[product.id] ?? product.lowStockAt} onChange={(event) => setStockThresholds({ ...stockThresholds, [product.id]: event.target.value })} /></td><td>{formatMoney(product.price * quantity)}</td><td><span className={`stock-status ${quantity === 0 ? "empty" : isLow ? "low" : "available"}`}>{quantity === 0 ? "Out of stock" : isLow ? "Restock soon" : "Available"}</span></td><td><button className="stock-save-button" disabled={savingStock === product.id} onClick={() => saveStock(product.id)}>{savingStock === product.id ? "Saving…" : "Save"}</button></td></tr>;
+                  })}
                 </tbody></table>
               </div>
             </article>

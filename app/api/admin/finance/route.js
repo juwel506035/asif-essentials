@@ -42,10 +42,12 @@ export async function PATCH(request) {
     const body = await request.json();
     const productId = String(body.productId || "");
     const quantity = Number(body.quantity);
+    const lowStockAt = Number(body.lowStockAt ?? 5);
     if (!PRODUCTS.some((product) => product.id === productId)) return NextResponse.json({ error: "Choose a valid product." }, { status: 400 });
     if (!Number.isInteger(quantity) || quantity < 0 || quantity > 1000000) return NextResponse.json({ error: "Stock quantity must be a whole number from 0 to 1,000,000." }, { status: 400 });
-    await saveProductStock(productId, quantity);
-    return NextResponse.json({ ok: true, productId, quantity });
+    if (!Number.isInteger(lowStockAt) || lowStockAt < 0 || lowStockAt > 1000000) return NextResponse.json({ error: "Low-stock alert quantity must be a whole number from 0 to 1,000,000." }, { status: 400 });
+    await saveProductStock(productId, quantity, lowStockAt);
+    return NextResponse.json({ ok: true, productId, quantity, lowStockAt });
   } catch (error) {
     console.error("Stock could not be saved:", error);
     return NextResponse.json({ error: "Could not update stock." }, { status: 503 });

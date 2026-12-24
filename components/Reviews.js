@@ -10,8 +10,13 @@ export default function Reviews() {
       .then((items) => { if (Array.isArray(items)) setReviews(items); })
       .catch(() => {});
     const handleReview = (event) => setReviews((current) => [event.detail, ...current]);
+    const handleReviewUpdate = (event) => setReviews((current) => current.map((review) => review.id === event.detail.id ? event.detail : review));
     window.addEventListener("product-review-added", handleReview);
-    return () => window.removeEventListener("product-review-added", handleReview);
+    window.addEventListener("product-review-updated", handleReviewUpdate);
+    return () => {
+      window.removeEventListener("product-review-added", handleReview);
+      window.removeEventListener("product-review-updated", handleReviewUpdate);
+    };
   }, []);
 
   return (
@@ -28,6 +33,7 @@ export default function Reviews() {
               {reviews.map((review) => <article className="review-card" key={`${copy}-${review.id}`}>
                 <strong>{review.productName || "ASIF Essentials"}</strong>
                 <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
+                {review.message && !/^Rated \d+ out of 5 stars$/.test(review.message) && <p className="review-comment">“{review.message}”</p>}
                 <time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString()}</time>
               </article>)}
             </div>)}

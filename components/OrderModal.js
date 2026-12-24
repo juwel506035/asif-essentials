@@ -11,7 +11,7 @@ export default function OrderModal({ product, onClose }) {
   const serviceFee = Math.round(subtotal * 0.01);
   const deliveryFee = form.deliveryZone === "outside_dhaka" ? 120 : 60;
   const total = subtotal + serviceFee + deliveryFee;
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => setForm((current) => ({ ...current, [k]: e.target.value }));
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();

@@ -1,10 +1,37 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { loadReviews } from "./reviewStore";
 
 export default function ProductRating({ product }) {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState(0);
   const [notice, setNotice] = useState("");
+  const [summary, setSummary] = useState({ count: 0, average: 0 });
+  const noticeTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  useEffect(() => {
+    let active = true;
+    const updateSummary = (items) => {
+      const productReviews = items.filter((review) => review.productId === product.id);
+      const total = productReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0);
+      setSummary({ count: productReviews.length, average: productReviews.length ? total / productReviews.length : 0 });
+    };
+    loadReviews().then((items) => { if (active) updateSummary(items); });
+    const handleReview = (event) => {
+      if (event.detail?.productId !== product.id) return;
+      setSummary((current) => ({
+        count: current.count + 1,
+        average: (current.average * current.count + Number(event.detail.rating)) / (current.count + 1),
+      }));
+    };
+    window.addEventListener("product-review-added", handleReview);
+    return () => {
+      active = false;
+      window.removeEventListener("product-review-added", handleReview);
+    };
+  }, [product.id]);
 
   async function rate(rating) {
     if (busy) return;
@@ -20,6 +47,8 @@ export default function ProductRating({ product }) {
       if (!response.ok) throw new Error(data.error || "Rating could not be saved.");
       setSelected(rating);
       setNotice("Rating added");
+      clearTimeout(noticeTimer.current);
+      noticeTimer.current = setTimeout(() => setNotice(""), 3000);
       window.dispatchEvent(new CustomEvent("product-review-added", { detail: data.review }));
     } catch (error) {
       setNotice(error.message || "Rating could not be saved.");
@@ -34,6 +63,7 @@ export default function ProductRating({ product }) {
       <div className="product-rating-stars" role="group" aria-label={`Rate ${product.name}`}>
         {[1, 2, 3, 4, 5].map((rating) => <button type="button" key={rating} disabled={busy} onClick={() => rate(rating)} aria-label={`${rating} star${rating > 1 ? "s" : ""}`} className={rating <= selected ? "selected" : ""}>★</button>)}
       </div>
+      {summary.count > 0 && <span className="product-rating-summary"><span aria-hidden="true">★</span> {summary.average.toFixed(1)} · {summary.count} {summary.count === 1 ? "rating" : "ratings"}</span>}
       {notice && <span className="product-rating-notice" role="status">{notice}</span>}
     </div>
   );

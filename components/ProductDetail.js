@@ -30,6 +30,7 @@ export default function ProductDetail({ product }) {
           <div className="product-detail-actions">
             <button className="btn btn-primary" onClick={() => setOrdering(true)}>Order this product</button>
             <Link className="btn btn-light" href="/#products">Browse all products</Link>
+            <Link className="btn btn-outline" href={`/?reviewProduct=${product.id}#reviews`}>Review this product</Link>
           </div>
         </div>
       </section>

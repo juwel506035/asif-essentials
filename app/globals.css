@@ -340,6 +340,11 @@ textarea{resize:vertical}
 .review-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.review-card-top strong{color:#344253}
 .review-stars{color:#f58220;letter-spacing:.07em;white-space:nowrap}.review-card p{margin:12px 0;color:#59636c;font-size:.91rem;overflow-wrap:anywhere}.review-card time{color:#92999e;font-size:.75rem}
 .reviews-empty{grid-column:1/-1;padding:24px;border:1px dashed #edcfb4;border-radius:16px;color:var(--mut);text-align:center}
-.review-form{display:grid;gap:14px}.review-form h3{font-size:1.35rem}.review-form label{gap:6px}.review-notice{color:#53645a;font-size:.82rem;text-align:center}
-@media(max-width:820px){.reviews-layout{grid-template-columns:1fr}.review-list{order:1}.review-form{order:0}}
-@media(max-width:560px){.reviews-layout{gap:18px;margin-top:25px}.review-list{grid-template-columns:1fr}.review-card,.review-form{padding:17px}.review-card-top{align-items:flex-start;flex-direction:column;gap:3px}}
+.review-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:780px;margin:32px auto 30px;padding:22px}.review-form h3,.review-form label:nth-of-type(3),.review-form button,.review-notice{grid-column:1/-1}.review-form h3{font-size:1.35rem}.review-form label{gap:6px}.review-notice{color:#53645a;font-size:.82rem;text-align:center}
+.review-product-name{display:inline-block;margin-top:10px;padding:3px 9px;border-radius:99px;background:#fff3e6;color:#a45b20;font-size:.72rem;font-weight:650}
+.review-marquee{overflow:hidden;padding:4px 0 8px;border-radius:20px}.review-marquee-track{display:flex;width:max-content;animation:review-marquee-scroll 48s linear infinite}.review-marquee:hover .review-marquee-track,.review-marquee:focus-within .review-marquee-track{animation-play-state:paused}.review-marquee-group{display:flex;align-items:stretch;gap:14px;padding-right:14px}.review-marquee .review-card{flex:0 0 300px;min-height:170px}.review-marquee .reviews-empty{width:min(100%,700px);margin:auto}
+@keyframes review-marquee-scroll{to{transform:translateX(-50%)}}
+.product-review-link{align-self:flex-start;margin-top:7px;color:#b86520;font-size:.79rem;font-weight:650}.product-review-link:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.review-marquee-track{animation:none}.review-marquee{overflow-x:auto}.review-marquee-group[aria-hidden="true"]{display:none}}
+@media(max-width:820px){.review-form{margin-top:26px}}
+@media(max-width:560px){.review-form{grid-template-columns:1fr;gap:12px;margin:23px auto;padding:17px}.review-form h3,.review-form label:nth-of-type(3),.review-form button,.review-notice{grid-column:auto}.review-marquee .review-card{flex-basis:260px;min-height:160px}.review-card,.review-form{padding:17px}.review-card-top{align-items:flex-start;flex-direction:column;gap:3px}}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { loadReviews } from "./reviewStore";
 
 export default function ProductRating({ product }) {
@@ -13,6 +14,13 @@ export default function ProductRating({ product }) {
   const noticeTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [open]);
 
   useEffect(() => {
     let active = true;
@@ -71,7 +79,7 @@ export default function ProductRating({ product }) {
         {summary.count > 0 && <span className="product-rating-summary"><span aria-hidden="true">★</span> {summary.average.toFixed(1)} · {summary.count} {summary.count === 1 ? "rating" : "ratings"}</span>}
         {notice && <span className="product-rating-notice" role="status">{notice}</span>}
       </div>
-      {open && <div className="rating-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
+      {open && typeof document !== "undefined" && createPortal(<div className="rating-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
         <form className="rating-modal" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title" onSubmit={submitRating}>
           <button className="rating-modal-close" type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close">×</button>
           <span className="pill">Product Review</span>
@@ -82,7 +90,7 @@ export default function ProductRating({ product }) {
           {notice && <p className="rating-modal-notice" role="status">{notice}</p>}
           <button className="btn btn-primary full" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit Rating"}</button>
         </form>
-      </div>}
+      </div>, document.body)}
     </>
   );
 }

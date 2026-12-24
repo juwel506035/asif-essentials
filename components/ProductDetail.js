@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import OrderModal from "./OrderModal";
+import ProductRating from "./ProductRating";
 
 export default function ProductDetail({ product }) {
   const [ordering, setOrdering] = useState(false);
@@ -22,6 +23,7 @@ export default function ProductDetail({ product }) {
           <h1 className="serif">{product.name}</h1>
           <p className="product-detail-price">৳ {product.price}</p>
           <p className="product-detail-description">{product.desc}</p>
+          <ProductRating product={product} />
           <div className="product-detail-points">
             <div><span>✓</span> Carefully selected ingredients</div>
             <div><span>✓</span> Prepared in small batches</div>
@@ -30,7 +32,6 @@ export default function ProductDetail({ product }) {
           <div className="product-detail-actions">
             <button className="btn btn-primary" onClick={() => setOrdering(true)}>Order this product</button>
             <Link className="btn btn-light" href="/#products">Browse all products</Link>
-            <Link className="btn btn-outline" href={`/?reviewProduct=${product.id}#reviews`}>Review this product</Link>
           </div>
         </div>
       </section>

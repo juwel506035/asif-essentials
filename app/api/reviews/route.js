@@ -17,23 +17,15 @@ export async function GET() {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const name = String(body.name || "").trim();
-    const message = String(body.message || "").trim();
     const rating = Number(body.rating);
     const product = PRODUCTS.find((item) => item.id === String(body.productId || ""));
 
-    if (name.length < 2 || name.length > 60) {
-      return NextResponse.json({ error: "Name must be between 2 and 60 characters." }, { status: 400 });
-    }
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json({ error: "Choose a rating from 1 to 5 stars." }, { status: 400 });
     }
     if (!product) return NextResponse.json({ error: "Choose a product to review." }, { status: 400 });
-    if (message.length < 5 || message.length > 1000) {
-      return NextResponse.json({ error: "Review must be between 5 and 1000 characters." }, { status: 400 });
-    }
 
-    const review = { id: crypto.randomUUID(), productId: product.id, productName: product.name, name, rating, message, createdAt: new Date().toISOString() };
+    const review = { id: crypto.randomUUID(), productId: product.id, productName: product.name, name: "Customer", rating, message: `Rated ${rating} out of 5 stars`, createdAt: new Date().toISOString() };
     await createReview(review);
     return NextResponse.json({ review }, { status: 201 });
   } catch (error) {

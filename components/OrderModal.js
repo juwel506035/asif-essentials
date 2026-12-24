@@ -2,12 +2,15 @@
 import { useState, useEffect } from "react";
 
 export default function OrderModal({ product, onClose }) {
-  const [form, setForm] = useState({ name: "", phone: "", address: "", quantity: 1 });
+  const [form, setForm] = useState({ name: "", phone: "", address: "", quantity: 1, deliveryZone: "inside_dhaka" });
   const [state, setState] = useState("idle"); // idle | loading | done
   const [error, setError] = useState("");
   const [orderNo, setOrderNo] = useState("");
 
-  const total = product.price * form.quantity;
+  const subtotal = product.price * Number(form.quantity);
+  const serviceFee = Math.round(subtotal * 0.01);
+  const deliveryFee = form.deliveryZone === "outside_dhaka" ? 120 : 60;
+  const total = subtotal + serviceFee + deliveryFee;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   useEffect(() => {
@@ -62,6 +65,12 @@ export default function OrderModal({ product, onClose }) {
             <label>Delivery Address
               <textarea required rows={3} value={form.address} onChange={set("address")} placeholder="House, road, area, city" />
             </label>
+            <label>Delivery Area
+              <select value={form.deliveryZone} onChange={set("deliveryZone")}>
+                <option value="inside_dhaka">Inside Dhaka · Tk 60</option>
+                <option value="outside_dhaka">Outside Dhaka · Tk 120</option>
+              </select>
+            </label>
             <label>Quantity
               <select value={form.quantity} onChange={set("quantity")}>
                 {Array.from({ length: 10 }, (_, n) => n + 1).map((n) => <option key={n} value={n}>{n}</option>)}
@@ -69,6 +78,9 @@ export default function OrderModal({ product, onClose }) {
             </label>
 
             <div className="summary">
+              <div><span>Subtotal ({form.quantity} × unit price)</span><span>৳ {subtotal}</span></div>
+              <div><span>Service charge (1%)</span><span>৳ {serviceFee}</span></div>
+              <div><span>Delivery</span><span>৳ {deliveryFee}</span></div>
               <div><span>Unit price</span><span>৳ {product.price}</span></div>
               <div className="total"><span>Total</span><span>৳ {total}</span></div>
             </div>

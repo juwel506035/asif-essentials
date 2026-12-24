@@ -11,12 +11,18 @@ export async function POST(request) {
   const phone = String(b.phone || "").replace(/[\s-]/g, "");
   const address = String(b.address || "").trim();
   const quantity = parseInt(b.quantity, 10);
+  const deliveryZone = String(b.deliveryZone || "");
 
   if (!product) return NextResponse.json({ error: "Product not found" }, { status: 400 });
   if (name.length < 2) return NextResponse.json({ error: "Please enter your name" }, { status: 400 });
   if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone)) return NextResponse.json({ error: "Enter a valid Bangladeshi phone number" }, { status: 400 });
   if (address.length < 6) return NextResponse.json({ error: "Please enter your full address" }, { status: 400 });
   if (!(quantity >= 1 && quantity <= 50)) return NextResponse.json({ error: "Invalid quantity" }, { status: 400 });
+  if (!["inside_dhaka", "outside_dhaka"].includes(deliveryZone)) return NextResponse.json({ error: "Choose a delivery area" }, { status: 400 });
+
+  const subtotal = product.price * quantity;
+  const serviceFee = Math.round(subtotal * 0.01);
+  const deliveryFee = deliveryZone === "inside_dhaka" ? 60 : 120;
 
   const order = {
     id: crypto.randomUUID(),
@@ -25,7 +31,11 @@ export async function POST(request) {
     productName: product.name,
     unitPrice: product.price, // price server theke ney, client er upor bhorosha kora hoy na
     quantity,
-    total: product.price * quantity,
+    subtotal,
+    serviceFee,
+    deliveryZone,
+    deliveryFee,
+    total: subtotal + serviceFee + deliveryFee,
     name, phone, address,
     status: "pending",
     createdAt: new Date().toISOString(),

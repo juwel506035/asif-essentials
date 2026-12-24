@@ -30,9 +30,6 @@ export default function Contact() {
           <small>PHONE</small><p>{PHONE}</p>
           <small>BUSINESS ADDRESS</small><p>{ADDRESS}</p>
           <a className="btn btn-white" href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
-          <div className="row socials">
-            <a href="#">Facebook</a><a href="#">Instagram</a><a href="#">YouTube</a>
-          </div>
         </div>
         <form className="contact-form" onSubmit={send}>
           <label>Your Name<input required value={f.name} onChange={set("name")} placeholder="Your full name" /></label>

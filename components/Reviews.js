@@ -23,8 +23,8 @@ export default function Reviews() {
           <p className="muted narrow">See what customers think about our products.</p>
         </div>
         <div className="review-marquee" aria-label="Customer product ratings">
-          {reviews.length ? <div className="review-marquee-track">
-            {[0, 1].map((copy) => <div className="review-marquee-group" key={copy} aria-hidden={copy === 1}>
+          {reviews.length ? <div className={`review-marquee-track${reviews.length > 4 ? " is-moving" : ""}`}>
+            {(reviews.length > 4 ? [0, 1] : [0]).map((copy) => <div className="review-marquee-group" key={copy} aria-hidden={copy === 1}>
               {reviews.map((review) => <article className="review-card" key={`${copy}-${review.id}`}>
                 <strong>{review.productName || "ASIF Essentials"}</strong>
                 <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>

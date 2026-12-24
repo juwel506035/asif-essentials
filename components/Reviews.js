@@ -31,7 +31,8 @@ export default function Reviews() {
           {reviews.length ? <div className={`review-marquee-track${reviews.length > 4 ? " is-moving" : ""}`}>
             {(reviews.length > 4 ? [0, 1] : [0]).map((copy) => <div className="review-marquee-group" key={copy} aria-hidden={copy === 1}>
               {reviews.map((review) => <article className="review-card" key={`${copy}-${review.id}`}>
-                <strong>{review.productName || "ASIF Essentials"}</strong>
+                <strong>{review.name || "Customer"}</strong>
+                <span className="review-product-name">{review.productName || "ASIF Essentials"}</span>
                 <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
                 {review.message && !/^Rated \d+ out of 5 stars$/.test(review.message) && <p className="review-comment">“{review.message}”</p>}
                 <time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString()}</time>

@@ -34,9 +34,9 @@ export default function Footer() {
           <h4 className="serif">Contact</h4>
           <div className="footer-contact-list">
             {PHONE && <a className="footer-contact-item" href={`tel:${PHONE.replace(/[^+\d]/g, "")}`}><span className="footer-contact-icon"><ContactIcon name="phone" /></span><span><small>Phone</small><b>{PHONE}</b></span></a>}
-            {EMAIL && <a className="footer-contact-item" href={`mailto:${EMAIL}`}><span className="footer-contact-icon"><ContactIcon name="email" /></span><span><small>Email</small><b>{EMAIL}</b></span></a>}
             <div className="footer-social-icons" aria-label="Social media">
               {FACEBOOK ? <a href={FACEBOOK} target="_blank" rel="noreferrer" aria-label="Facebook"><ContactIcon name="facebook" /></a> : <span aria-label="Facebook"><ContactIcon name="facebook" /></span>}
+              <a href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}><ContactIcon name="email" /></a>
               {INSTAGRAM ? <a href={INSTAGRAM} target="_blank" rel="noreferrer" aria-label="Instagram"><ContactIcon name="instagram" /></a> : <span aria-label="Instagram"><ContactIcon name="instagram" /></span>}
             </div>
             <p className="footer-address">{process.env.NEXT_PUBLIC_ADDRESS}</p>

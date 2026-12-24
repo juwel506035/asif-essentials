@@ -149,7 +149,7 @@ export default function Admin() {
   return (
     <main className="modern-admin">
       <aside className="modern-sidebar">
-        <a href="#dashboard" className="modern-brand"><img src="/brandin-logo.png" alt="" /><span>ASIF <b>ESSENTIALS</b></span></a>
+        <a href="/" className="modern-brand" aria-label="ASIF Essentials home"><img src="/brandin-logo.png" alt="" /><span>ASIF <b>ESSENTIALS</b></span></a>
         <span className="modern-nav-label">WORKSPACE</span>
         <nav className="modern-nav" aria-label="Admin navigation">
           <a className="active" href="#dashboard"><span>◫</span> Dashboard</a>

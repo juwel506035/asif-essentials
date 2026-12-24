@@ -1,9 +1,10 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Features from "@/components/Features";
+import ProductMarquee from "@/components/ProductMarquee";
 import Products from "@/components/Products";
 import Story from "@/components/Story";
 import WhyChoose from "@/components/WhyChoose";
+import Reviews from "@/components/Reviews";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -13,10 +14,11 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Features />
+        <ProductMarquee />
         <Products />
         <Story />
         <WhyChoose />
+        <Reviews />
         <Contact />
       </main>
       <Footer />

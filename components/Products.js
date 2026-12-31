@@ -4,7 +4,7 @@ import { PRODUCTS, CATEGORIES } from "@/data/products";
 import ProductCard from "./ProductCard";
 import OrderModal from "./OrderModal";
 
-const PER_PAGE = 6;
+const PER_PAGE = 4;
 
 export default function Products() {
   const [cat, setCat] = useState("All");

@@ -1,8 +1,9 @@
 # Homepage slider images
 
-The homepage currently uses these images. Replace a file with your own photo while keeping the same filename to update a slide:
+The homepage slider uses these campaign images in this order:
 
-- `asif-spice-jars.jpg`
-- `chili-spices.jpg`
-- `spice-collection.jpg`
-- `masala-collection.jpg`
+- `spicy-masala-promo.jpeg`
+- `jira-promo.jpeg`
+- `coriander-promo.jpeg`
+- `spice-basket-promo.jpeg`
+- `spice-collection-promo.jpeg`

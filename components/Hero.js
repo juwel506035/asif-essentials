@@ -2,10 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 
 const SLIDES = [
-  "/hero/asif-spice-jars.jpg",
-  "/hero/chili-spices.jpg",
-  "/hero/spice-collection.jpg",
-  "/hero/masala-collection.jpg",
+  "/hero/spicy-masala-promo.jpeg",
+  "/hero/jira-promo.jpeg",
+  "/hero/coriander-promo.jpeg",
+  "/hero/spice-basket-promo.jpeg",
+  "/hero/spice-collection-promo.jpeg",
 ];
 
 export default function Hero() {

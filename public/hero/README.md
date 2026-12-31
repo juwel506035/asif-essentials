@@ -2,8 +2,8 @@
 
 The homepage slider uses these campaign images in this order:
 
-- `spicy-masala-promo.jpeg`
-- `jira-promo.jpeg`
-- `coriander-promo.jpeg`
-- `spice-basket-promo.jpeg`
-- `spice-collection-promo.jpeg`
+- `cumin-powder-promo.jpeg`
+- `spice-assortment-promo.jpeg`
+- `garam-masala-promo.jpeg`
+- `coriander-cooking-promo.jpeg`
+- `chili-powder-promo.jpeg`

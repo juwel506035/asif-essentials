@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 
 const SLIDES = [
-  "/hero/spicy-masala-promo.jpeg",
-  "/hero/jira-promo.jpeg",
-  "/hero/coriander-promo.jpeg",
-  "/hero/spice-basket-promo.jpeg",
-  "/hero/spice-collection-promo.jpeg",
+  "/hero/cumin-powder-promo.jpeg",
+  "/hero/spice-assortment-promo.jpeg",
+  "/hero/garam-masala-promo.jpeg",
+  "/hero/coriander-cooking-promo.jpeg",
+  "/hero/chili-powder-promo.jpeg",
 ];
 
 export default function Hero() {
@@ -31,7 +31,7 @@ export default function Hero() {
     const timer = setTimeout(() => {
       setPrevious(null);
       setTransitioning(false);
-    }, 1000);
+    }, 1250);
     return () => clearTimeout(timer);
   }, [i, transitioning]);
 
@@ -61,7 +61,7 @@ export default function Hero() {
       </div>
       <div className="dots">
         {SLIDES.map((_, n) => (
-          <button key={n} className={n === i ? "dot on" : "dot"} onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} />
+          <button key={n} className={n === i ? "dot on" : "dot"} onClick={() => showSlide(n)} aria-label={`Slide ${n + 1}`} />
         ))}
       </div>
     </section>

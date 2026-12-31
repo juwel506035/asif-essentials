@@ -12,6 +12,10 @@ export default function OrderModal({ product, onClose }) {
   const deliveryFee = form.deliveryZone === "outside_dhaka" ? 120 : 60;
   const total = subtotal + serviceFee + deliveryFee;
   const set = (k) => (e) => setForm((current) => ({ ...current, [k]: e.target.value }));
+  const adjustQuantity = (change) => setForm((current) => ({
+    ...current,
+    quantity: Math.min(10, Math.max(1, Number(current.quantity) + change)),
+  }));
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -72,9 +76,15 @@ export default function OrderModal({ product, onClose }) {
               </select>
             </label>
             <label>Quantity
-              <select value={form.quantity} onChange={set("quantity")}>
-                {Array.from({ length: 10 }, (_, n) => n + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
+              <span className="quantity-stepper">
+                <button type="button" className="quantity-stepper-button" onClick={() => adjustQuantity(-1)} disabled={Number(form.quantity) <= 1} aria-label="Decrease quantity">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+                </button>
+                <output className="quantity-stepper-value" aria-live="polite">{form.quantity}</output>
+                <button type="button" className="quantity-stepper-button" onClick={() => adjustQuantity(1)} disabled={Number(form.quantity) >= 10} aria-label="Increase quantity">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+              </span>
             </label>
 
             <div className="summary">
